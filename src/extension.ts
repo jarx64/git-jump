@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 
 type GitChangeStatus = 0 | 1 | 2 | 3;
@@ -61,13 +62,27 @@ export async function activate(context: vscode.ExtensionContext) {
                 return;
             }
 
-            // Map changes to QuickPick items
-            const items: ChangedFileQuickPickItem[] = changes.map((change) => ({
-                label: `${getStatusIcon(change.status)} ${vscode.workspace.asRelativePath(change.uri)}`,
-                description: getStatusText(change.status),
-                detail: change.uri.fsPath,
-                fileUri: change.uri
-            }));
+            const relativePathsByBasename = buildRelativePathsByBasename(changes);
+
+            // Match Quick Open more closely: show just the file name, and only show
+            // the parent path when the same file name exists in multiple locations.
+            const items: ChangedFileQuickPickItem[] = changes.map((change) => {
+                const relativePath = vscode.workspace.asRelativePath(change.uri, false);
+                const basename = path.basename(relativePath);
+                const directory = path.dirname(relativePath);
+                const hasDuplicateName = (relativePathsByBasename.get(basename)?.length ?? 0) > 1;
+                const descriptionParts = [getStatusIcon(change.status)];
+
+                if (hasDuplicateName && directory !== '.') {
+                    descriptionParts.push(directory);
+                }
+
+                return {
+                    label: basename,
+                    description: descriptionParts.join('  '),
+                    fileUri: change.uri
+                };
+            });
 
             const selected = await vscode.window.showQuickPick(items, {
                 placeHolder: 'Select a changed file to open'
@@ -103,6 +118,25 @@ function getStatusText(status: GitChangeStatus): string {
         case 3: return 'Renamed';
         default: return '';
     }
+}
+
+function buildRelativePathsByBasename(changes: readonly GitChange[]): Map<string, string[]> {
+    const relativePathsByBasename = new Map<string, string[]>();
+
+    for (const change of changes) {
+        const relativePath = vscode.workspace.asRelativePath(change.uri, false);
+        const basename = path.basename(relativePath);
+        const existingPaths = relativePathsByBasename.get(basename);
+
+        if (existingPaths) {
+            existingPaths.push(relativePath);
+            continue;
+        }
+
+        relativePathsByBasename.set(basename, [relativePath]);
+    }
+
+    return relativePathsByBasename;
 }
 
 export function deactivate() {}
