@@ -31,6 +31,8 @@ interface GitChange {
 }
 
 interface GitRepositoryState {
+    readonly mergeChanges?: readonly GitChange[];
+    readonly indexChanges?: readonly GitChange[];
     readonly workingTreeChanges: readonly GitChange[];
     readonly untrackedChanges?: readonly GitChange[];
 }
@@ -50,6 +52,14 @@ interface GitExtensionExports {
 
 interface ChangedFileQuickPickItem extends vscode.QuickPickItem {
     readonly fileUri: vscode.Uri;
+}
+
+type GitChangeGroup = 'merge' | 'index' | 'workingTree' | 'untracked';
+
+interface CollectedGitChange {
+    readonly group: GitChangeGroup;
+    readonly status: GitChangeStatus;
+    readonly uri: vscode.Uri;
 }
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -75,35 +85,37 @@ export async function activate(context: vscode.ExtensionContext) {
                 return;
             }
 
-            // For now, use first repository
-            const repo = git.repositories[0];
-
-            const changes = [
-                ...repo.state.workingTreeChanges,
-                ...(repo.state.untrackedChanges ?? [])
-            ];
+            const changes = collectRepositoryChanges(git.repositories);
 
             if (!changes.length) {
-                vscode.window.showInformationMessage('No modified or added files.');
+                vscode.window.showInformationMessage('No Git changes found.');
                 return;
             }
 
             const relativePathsByBasename = buildRelativePathsByBasename(changes);
+            const occurrencesByUri = buildOccurrencesByUri(changes);
 
-            // Match Quick Open more closely while also surfacing Git's status badge.
+            // Match Quick Open more closely while also surfacing Git status text.
             const items: ChangedFileQuickPickItem[] = changes.map((change) => {
                 const relativePath = vscode.workspace.asRelativePath(change.uri, false);
                 const basename = path.basename(relativePath);
                 const directory = path.dirname(relativePath);
                 const hasDuplicateName = (relativePathsByBasename.get(basename)?.length ?? 0) > 1;
+                const hasDuplicatePath = (occurrencesByUri.get(change.uri.toString()) ?? 0) > 1;
                 const statusLetter = getStatusLetter(change.status);
-                const description = hasDuplicateName && directory !== '.'
-                    ? `● ${statusLetter}  ${directory}`
-                    : `● ${statusLetter}`;
+                const descriptionParts = [`● ${statusLetter}`];
+
+                if (hasDuplicatePath) {
+                    descriptionParts.push(getGroupLabel(change.group));
+                }
+
+                if (hasDuplicateName && directory !== '.') {
+                    descriptionParts.push(directory);
+                }
 
                 return {
                     label: basename,
-                    description,
+                    description: descriptionParts.join('  '),
                     iconPath: vscode.ThemeIcon.File,
                     resourceUri: change.uri,
                     fileUri: change.uri
@@ -160,7 +172,43 @@ function getStatusLetter(status: GitChangeStatus): string {
     }
 }
 
-function buildRelativePathsByBasename(changes: readonly GitChange[]): Map<string, string[]> {
+function getGroupLabel(group: GitChangeGroup): string {
+    switch (group) {
+        case 'merge':
+            return 'conflict';
+        case 'index':
+            return 'staged';
+        case 'workingTree':
+            return 'changes';
+        case 'untracked':
+            return 'untracked';
+    }
+}
+
+function collectRepositoryChanges(repositories: readonly GitRepository[]): CollectedGitChange[] {
+    const changes: CollectedGitChange[] = [];
+
+    for (const repository of repositories) {
+        pushChanges(changes, repository.state.mergeChanges, 'merge');
+        pushChanges(changes, repository.state.indexChanges, 'index');
+        pushChanges(changes, repository.state.workingTreeChanges, 'workingTree');
+        pushChanges(changes, repository.state.untrackedChanges, 'untracked');
+    }
+
+    return changes;
+}
+
+function pushChanges(target: CollectedGitChange[], source: readonly GitChange[] | undefined, group: GitChangeGroup): void {
+    for (const change of source ?? []) {
+        target.push({
+            group,
+            status: change.status,
+            uri: change.uri
+        });
+    }
+}
+
+function buildRelativePathsByBasename(changes: readonly CollectedGitChange[]): Map<string, string[]> {
     const relativePathsByBasename = new Map<string, string[]>();
 
     for (const change of changes) {
@@ -177,6 +225,17 @@ function buildRelativePathsByBasename(changes: readonly GitChange[]): Map<string
     }
 
     return relativePathsByBasename;
+}
+
+function buildOccurrencesByUri(changes: readonly CollectedGitChange[]): Map<string, number> {
+    const occurrencesByUri = new Map<string, number>();
+
+    for (const change of changes) {
+        const key = change.uri.toString();
+        occurrencesByUri.set(key, (occurrencesByUri.get(key) ?? 0) + 1);
+    }
+
+    return occurrencesByUri;
 }
 
 export function deactivate() {}
