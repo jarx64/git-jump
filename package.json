@@ -3,6 +3,10 @@
   "displayName": "Git Jump",
   "description": "Instantly jump to modified and new Git files.",
   "version": "0.0.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jahangir1x/git-jump.git"
+  },
   "engines": {
     "vscode": "^1.109.0"
   },
