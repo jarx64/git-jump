@@ -1,26 +1,47 @@
 {
   "name": "git-jump",
   "displayName": "Git Jump",
-  "description": "Instantly jump to modified and new Git files.",
+  "description": "Instantly jump to modified, staged, untracked and conflicted Git files from a single Quick Pick.",
   "version": "0.0.1",
+  "publisher": "jarx64",
+  "license": "GPL-3.0-only",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/jahangir1x/git-jump.git"
   },
+  "bugs": {
+    "url": "https://github.com/jahangir1x/git-jump/issues"
+  },
+  "homepage": "https://github.com/jahangir1x/git-jump#readme",
   "engines": {
     "vscode": "^1.109.0"
   },
   "categories": [
+    "SCM Providers",
     "Other"
   ],
-  "activationEvents": [
+  "keywords": [
+    "git",
+    "changes",
+    "modified",
+    "jump",
+    "quick open",
+    "navigation",
+    "untracked",
+    "staged"
   ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "activationEvents": [],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
-      "command": "gitChangeNavigator.showChangedFiles",
-      "title": "Git Jump: Show Changed Files"
+        "command": "gitJump.showChangedFiles",
+        "title": "Show Changed Files",
+        "category": "Git Jump"
       }
     ]
   },
@@ -36,18 +57,21 @@
     "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "vsce:package": "vsce package --no-dependencies",
+    "vsce:publish": "vsce publish --no-dependencies"
   },
   "devDependencies": {
-    "@types/vscode": "^1.109.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
-    "typescript-eslint": "^8.56.1",
-    "eslint": "^9.39.3",
+    "@types/vscode": "^1.109.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.27.3",
+    "eslint": "^9.39.3",
     "npm-run-all": "^4.1.5",
     "typescript": "^5.9.3",
-    "@vscode/test-cli": "^0.0.12",
-    "@vscode/test-electron": "^2.5.2"
+    "typescript-eslint": "^8.56.1"
   }
 }

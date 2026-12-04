@@ -12,3 +12,9 @@ vsc-extension-quickstart.md
 **/*.map
 **/*.ts
 **/.vscode-test.*
+.npmrc
+pnpm-lock.yaml
+*.vsix
+images/*.svg
+CLAUDE.md
+.claude/**

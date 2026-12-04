@@ -1,9 +1,11 @@
 # Change Log
 
-All notable changes to the "git-jump" extension will be documented in this file.
+All notable changes to the "Git Jump" extension are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+## [0.0.1] - 2026-12-04
 
-## [Unreleased]
+### Added
 
-- Initial release
+- `Git Jump: Show Changed Files` command: lists staged, unstaged, untracked and conflicted files across all open repositories in a Quick Pick and opens the selected file.
+- Status badges (`M`, `A`, `D`, `R`, `C`, `U`, `T`, `!`) and parent-folder hints for files with duplicate names.

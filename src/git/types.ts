@@ -41,11 +41,16 @@ export interface GitRepository {
     readonly state: GitRepositoryState;
 }
 
+export type GitApiState = 'uninitialized' | 'initialized';
+
 export interface GitApi {
+    readonly state: GitApiState;
+    readonly onDidChangeState: vscode.Event<GitApiState>;
     readonly repositories: readonly GitRepository[];
 }
 
 export interface GitExtensionExports {
+    readonly enabled: boolean;
     getAPI(version: 1): GitApi;
 }
 
