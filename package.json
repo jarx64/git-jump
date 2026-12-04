@@ -8,12 +8,12 @@
   "icon": "images/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jahangir1x/git-jump.git"
+    "url": "https://github.com/jarx64/git-jump.git"
   },
   "bugs": {
-    "url": "https://github.com/jahangir1x/git-jump/issues"
+    "url": "https://github.com/jarx64/git-jump/issues"
   },
-  "homepage": "https://github.com/jahangir1x/git-jump#readme",
+  "homepage": "https://github.com/jarx64/git-jump#readme",
   "engines": {
     "vscode": "^1.109.0"
   },
@@ -58,8 +58,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vscode-test",
-    "vsce:package": "vsce package --no-dependencies",
-    "vsce:publish": "vsce publish --no-dependencies"
+    "vsce:package": "vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

@@ -37,7 +37,7 @@ This extension does not contribute custom settings yet.
 
 ## Known Issues
 
-None yet. Please report problems on [GitHub Issues](https://github.com/jahangir1x/git-jump/issues).
+None yet. Please report problems on [GitHub Issues](https://github.com/jarx64/git-jump/issues).
 
 ## Development
 
@@ -71,11 +71,10 @@ Package for marketplace/local install:
 pnpm run vsce:package
 ```
 
-Publish (requires a Marketplace personal access token for publisher `jarx64`):
+Publishing is automated by [.github/workflows/publish.yml](.github/workflows/publish.yml) using Marketplace Trusted Publishing (no access token needed). To release:
 
-```bash
-pnpm run vsce:publish
-```
+1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
+2. Commit, then tag and push: `git tag v0.0.2 && git push origin main v0.0.2`.
 
 ## Release Notes
 
